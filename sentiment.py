@@ -1,7 +1,9 @@
 """Rule-based sentiment analyzer with negation and intensifier handling."""
 
+import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 DEFAULT_LEXICON = Path(__file__).with_name("lexicon.json")
@@ -13,7 +15,9 @@ MODIFIERS = {"very": 1.5, "really": 1.4, "extremely": 1.8, "so": 1.3, "super": 1
              "incredibly": 1.8, "absolutely": 1.6, "totally": 1.4, "quite": 1.2,
              "slightly": 0.5, "somewhat": 0.7, "barely": 0.4, "kinda": 0.7}
 NEGATION_WINDOW = 3
+NEGATION_FACTOR = -0.75
 EXCLAMATION_BOOST = 0.3
+MAX_EXCLAMATIONS = 3
 THRESHOLD = 0.5
 
 TOKEN_RE = re.compile(r"[a-z']+")
@@ -56,10 +60,10 @@ class SentimentAnalyzer:
                 value *= MODIFIERS[tokens[i - 1]]
             window = tokens[max(0, i - NEGATION_WINDOW):i]
             if any(word in NEGATIONS for word in window):
-                value *= -0.75
+                value *= NEGATION_FACTOR
             total += value
 
-        exclamations = min(text.count("!"), 3)
+        exclamations = min(text.count("!"), MAX_EXCLAMATIONS)
         if total > 0:
             total += exclamations * EXCLAMATION_BOOST
         elif total < 0:
@@ -84,9 +88,6 @@ def label_for(value):
 
 
 def main(argv=None):
-    import argparse
-    import sys
-
     parser = argparse.ArgumentParser(description="Score the sentiment of text.")
     parser.add_argument("text", nargs="?", help="text to analyze")
     parser.add_argument("-f", "--file", help="analyze each line of a file")
