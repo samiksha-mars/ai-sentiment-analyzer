@@ -21,6 +21,7 @@ MAX_EXCLAMATIONS = 3
 THRESHOLD = 0.5
 
 TOKEN_RE = re.compile(r"[a-z'’]+")
+SENTENCE_END_RE = re.compile(r"[.!?]+(?=\s|$)")
 
 
 def tokenize(text):
@@ -50,18 +51,20 @@ class SentimentAnalyzer:
 
     def score(self, text):
         """Return the raw sentiment score of the text (positive > 0 > negative)."""
-        tokens = tokenize(text)
         total = 0.0
-        for i, token in enumerate(tokens):
-            value = self.lexicon.get(token)
-            if value is None:
-                continue
-            if i > 0 and tokens[i - 1] in MODIFIERS:
-                value *= MODIFIERS[tokens[i - 1]]
-            window = tokens[max(0, i - NEGATION_WINDOW):i]
-            if any(word in NEGATIONS for word in window):
-                value *= NEGATION_FACTOR
-            total += value
+        # Negations and modifiers only reach words in their own sentence.
+        for sentence in SENTENCE_END_RE.split(text):
+            tokens = tokenize(sentence)
+            for i, token in enumerate(tokens):
+                value = self.lexicon.get(token)
+                if value is None:
+                    continue
+                if i > 0 and tokens[i - 1] in MODIFIERS:
+                    value *= MODIFIERS[tokens[i - 1]]
+                window = tokens[max(0, i - NEGATION_WINDOW):i]
+                if any(word in NEGATIONS for word in window):
+                    value *= NEGATION_FACTOR
+                total += value
 
         exclamations = min(text.count("!"), MAX_EXCLAMATIONS)
         if total > 0:

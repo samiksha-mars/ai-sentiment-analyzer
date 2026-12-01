@@ -40,6 +40,13 @@ class SentimentAnalyzerTest(unittest.TestCase):
     def test_negation_with_typographic_apostrophe(self):
         self.assertEqual(self.analyzer.label("This isn’t good"), "negative")
 
+    def test_negation_does_not_cross_sentences(self):
+        self.assertEqual(self.analyzer.score("No. I love it."), 3.0)
+        self.assertEqual(self.analyzer.score("Not now. Good"), 2.0)
+
+    def test_intensifier_does_not_cross_sentences(self):
+        self.assertEqual(self.analyzer.score("Very. Good"), 2.0)
+
     def test_intensifier_increases_score(self):
         self.assertGreater(self.analyzer.score("very good"), self.analyzer.score("good"))
 
