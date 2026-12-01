@@ -14,6 +14,9 @@ class TokenizeTest(unittest.TestCase):
     def test_strips_apostrophes(self):
         self.assertEqual(tokenize("Don't stop!"), ["dont", "stop"])
 
+    def test_strips_typographic_apostrophes(self):
+        self.assertEqual(tokenize("Don’t stop!"), ["dont", "stop"])
+
 
 class SentimentAnalyzerTest(unittest.TestCase):
 
@@ -33,6 +36,9 @@ class SentimentAnalyzerTest(unittest.TestCase):
     def test_negation_flips_sentiment(self):
         self.assertEqual(self.analyzer.label("This is not good"), "negative")
         self.assertEqual(self.analyzer.label("It isn't bad"), "positive")
+
+    def test_negation_with_typographic_apostrophe(self):
+        self.assertEqual(self.analyzer.label("This isn’t good"), "negative")
 
     def test_intensifier_increases_score(self):
         self.assertGreater(self.analyzer.score("very good"), self.analyzer.score("good"))

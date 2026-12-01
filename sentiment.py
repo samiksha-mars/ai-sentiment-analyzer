@@ -20,12 +20,12 @@ EXCLAMATION_BOOST = 0.3
 MAX_EXCLAMATIONS = 3
 THRESHOLD = 0.5
 
-TOKEN_RE = re.compile(r"[a-z']+")
+TOKEN_RE = re.compile(r"[a-z'’]+")
 
 
 def tokenize(text):
     """Lowercase words with apostrophes removed ("don't" -> "dont")."""
-    return [t.replace("'", "") for t in TOKEN_RE.findall(text.lower())]
+    return [re.sub("['’]", "", t) for t in TOKEN_RE.findall(text.lower())]
 
 
 def load_lexicon(path=DEFAULT_LEXICON):
